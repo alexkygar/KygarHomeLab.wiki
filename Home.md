@@ -100,6 +100,33 @@ To link the repository to this deployment pipeline, configure the following unde
 
 ---
 
+
+## Run webhook as a Systemd Service
+```bash
+nano /etc/systemd/system/webhook.service
+```
+
+```bash
+[Unit]
+Description=GitHub Webhook Deployment Runner
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/webhook -hooks /etc/webhook/hooks.json -port 9000 -verbose
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+systemctl daemon-reload
+systemctl enable --now webhook
+```
+
+
 ## Maintenance & Troubleshooting
 
 ### Check Webhook Service Status
