@@ -117,3 +117,34 @@ To test the deployment script manually from the LXC console:
 ```bash
 /opt/docker-stacks/deploy.sh
 ```
+
+
+---
+
+## Authentication Setup (GitHub Deploy Keys)
+
+To allow the LXC host to pull changes automatically without requiring passwords or personal access tokens, authentication is handled via a dedicated, read-only **SSH Deploy Key**.
+
+### 1. Generate SSH Key on Host
+In the LXC container console:
+```bash
+ssh-keygen -t ed25519 -C "proxmox-docker-lxc"
+# Press Enter for default path and empty passphrase
+```
+
+### 2. Add Public Key to GitHub
+Display and copy the public key:
+```bash
+cat /root/.ssh/id_ed25519.pub
+```
+1. Go to your repository on GitHub -> **Settings** > **Deploy keys**.
+2. Click **Add deploy key**.
+3. Set Title to `Proxmox Docker LXC`, paste the key, and leave **"Allow write access" unchecked**.
+
+### 3. Switch Remote URL & Verify
+Update the repository origin to use SSH format and test the connection:
+```bash
+cd /opt/docker-stacks
+git remote set-url origin git@github.com:YOUR_USERNAME/YOUR_REPO.git
+ssh -T git@github.com # Type 'yes' when prompted
+```
